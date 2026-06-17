@@ -1,0 +1,258 @@
+   <?php
+                            $selection_categories = "SELECT * FROM categories WHERE status = 1";
+                            $selection_query = mysqli_query($conn, $selection_categories);
+
+                            while($row = mysqli_fetch_assoc($selection_query)) {
+                            ?>
+                                <div class="category_card">
+                                    <h3><?php echo $row['categories_name']; ?></h3>
+                                    <p><?php echo $row['description']; ?></p>
+
+                                    <div class="card_buttons">
+                                        <a href="categoriesEditDelete.php?Edit=<?php echo $row['categories_id']; ?>">Edit</a>
+                                        <a href="categoriesEditDelete.php?Delete=<?php echo $row['categories_id']; ?>" 
+                                        onclick="return confirm('Are you sure?')">Delete</a>
+                                    </div>
+                                </div>
+                            <?php } ?>
+
+ -----------------------------------------------------------------------                          --------------------------------------------
+ <!-- <?php
+require_once 'database.php';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    
+</head>
+<body>
+    <section class="form_container">
+       <form action="" method="POST">
+         <div class="form_data">
+            <label for="">Product Name</label>
+            <select name="" id="">
+                <?php
+                   $prod_data_selection =  "SELECT * FROM products WHERE status != 0";
+                   $prod_query = mysqli_query($conn,$prod_data_selection);
+                   while($prod_data=mysqli_fetch_assoc($prod_query)){ ?>
+                          <option value="<?php echo $prod_data['product_id']; ?>"><?php echo $prod_data['product_name']; ?></option>
+                 <?php  }
+                ?>
+            </select>
+         </div>
+
+         <div class="form_data">
+            <label for="">User Name</label>
+            <select name="" id="">
+               <option value="">select</option>
+               <?php
+                  $user_data_selection = "SELECT * FROM users WHERE status = 1";
+                  $user_query = mysqli_query($conn,$user_data_selection);
+                  while($user_query=mysqli_fetch_assoc($user_query)){ ?>
+                       <option value="<?php echo $user_query['user_id']; ?>"> <?php echo $user_query['username']; ?></option>
+                 <?php } ?>
+            </select>
+         </div>
+
+         <div class="data_form">
+            <label for="">Quantity</label>
+            <input type="text">
+         </div>
+         <div class="data_form">
+            <label for="">Price</label>
+            <input type="number">
+         </div>
+         <div class="data_form">
+            <label for="">Date</label>
+            <input type="date">
+         </div>
+         
+       </form>
+    </section>
+
+</body>
+</html> -->
+
+-----------------------------------------------------------products_userview.php--------------------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+     <link rel="stylesheet" href="./styles/categories_userview.css">
+</head>
+<body>
+   <?php 
+  require_once 'database.php';
+  
+  $selection_products = "SELECT * FROM products WHERE status = 1";
+  $products_query = mysqli_query($conn,$selection_products);
+  while($prod_data = mysqli_fetch_assoc($products_query)){ 
+    ?>
+      <div class="category_card">
+        <h3><?php echo $prod_data['product_name']; ?></h3>
+        <p><?php echo $prod_data['description']; ?></p>
+        <img src="Image/<?php echo ($prod_data['image']); ?>" height="100" alt="Image">
+         
+         <div class="card_buttons">
+        <a href="add_to_cart.php?product_id=<?php echo $prod_data['product_id']; ?>">Add To Cart</a> 
+        </div>
+  </div>
+  <?php }?>
+</body>
+</html>
+------------------------------------------------------------categories_userview.php--------------------------------------------------------------------
+   <!DOCTYPE html>
+   <html lang="en">
+   <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+      <link rel="stylesheet" href="./styles/categories_userview.css">
+   </head>
+
+<body>
+  <?php
+  require_once 'database.php';
+    $selection_categories = "SELECT * FROM categories WHERE status = 1";
+    $selection_query = mysqli_query($conn, $selection_categories);
+    while($row = mysqli_fetch_assoc($selection_query)) {
+       ?>
+    <div class="category_card">
+        <h3><?php echo $row['categories_name']; ?></h3>
+        <p><?php echo $row['description']; ?></p>
+
+        <div class="card_buttons">
+        <a href="categoriesEditDelete.php?Edit=<?php echo $row['categories_id']; ?>">view</a> 
+        </div>
+   </div>
+   <?php }?>
+</body>
+</html>
+--------------------------------------------add_to_cart-----------------------------------------------------------------------------------
+
+<?php
+require_once 'database.php';
+
+if (isset($_GET['product_id'])) {
+    $product_id = intval($_GET['product_id']);
+
+    $check = "SELECT * FROM cart WHERE product_id = $product_id";
+    $check_query = mysqli_query($conn, $check);
+
+    if (mysqli_num_rows($check_query) > 0) {
+
+        // If already exists increase the quantity of the products
+        $update = "UPDATE cart 
+                   SET quantity = quantity + 1 
+                   WHERE product_id = $product_id";
+        mysqli_query($conn, $update);
+
+    } else {
+
+        // Insert new product into cart
+        $insert = "INSERT INTO cart (product_id, quantity) 
+                   VALUES ($product_id, 1)";
+        mysqli_query($conn, $insert);
+    }
+
+    // header("Location: cart.php");
+    // exit;
+}
+?>
+-----------------------------------------------cartTable.php-----------------------------(backup code)----------------------
+ <section class="table_container">
+           <table>
+            <thead>
+                <tr>
+                    <th>User Name</th>
+                   <th>Product Name</th>
+                   <th>Quantity</th>
+                   <th>Price</th>
+                    <th>Date</th>
+                    <!-- <th>Edit</th>
+                    <th>Delete</th> -->
+                </tr>
+            </thead>
+            
+  <?php
+       if(isset($_SESSION['user_id'])) {
+        $user_id = $_SESSION['user_id'];
+    
+            $cart_display = "SELECT p.product_id,p.product_name, u.user_id,u.username, c.*  FROM cart c 
+                 INNER JOIN products p on c.product_id = p.product_id 
+                 INNER JOIN users u on c.user_id = u.user_id WHERE u.user_id = $user_id";
+            $cart_query = mysqli_query($conn, $cart_display);
+       
+            //  echo"<pre>";print_r($cart_query);echo"</pre>";
+               
+            while($fetch_cart_dd = mysqli_fetch_assoc($cart_query)){?>
+              <tr>  
+                    <td><?php echo $fetch_cart_dd['username']; ?></td>
+                    <td><?php echo $fetch_cart_dd['product_name']; ?></td>
+                    <td><?php echo $fetch_cart_dd['quantity']; ?></td>    
+                    <td><?php echo $fetch_cart_dd['price']; ?></td>
+                    <td><?php echo $fetch_cart_dd['date']; ?></td>
+        <?php }  
+      } ?> 
+             </tr>
+             
+           </table>
+           </form>
+</section>
+-------------------------------------------------------------------------------------------------------------------------------------
+
+ <div>
+                       
+                            <select name="sort" class="sort">
+                                    <option value="">Sort by Price</option>
+                                    <option price_id ="<?php echo ($prod_data['price']); ?>"  value="low_high">Low to High</option>
+                                    <option  price_id ="<?php echo ($prod_data['price']); ?>" value="high_low">High to Low</option>
+                            </select>
+                    <?php
+                     include 'database.php';
+                            if(isset($_GET['product_id'])) {
+                            $id = intval($_GET['product_id']);
+                            $selection_products = "SELECT * FROM products WHERE product_id=$id ";
+                            $products_query = mysqli_query($conn,$selection_products);
+                            while($prod_data = mysqli_fetch_assoc($products_query)){
+                            echo "<prev>"; print_r($prod_data); echo "</prev>";
+                              ?>
+                             
+<?php
+ }  } 
+ ?>
+   
+          </div>
+-------------------------------------------- displaying Products on the home page------------------------------------ 
+<!-- PRODUCTS -->
+<section class="section">
+    <h2>Featured Products</h2>
+    <div class="products">
+    
+<?php 
+    require_once 'database.php';
+
+  if(isset($_GET['categories_id'])) {
+  $id = intval($_GET['categories_id']);
+  $selection_products = "SELECT * FROM products WHERE categories_id=$id AND status = 1";
+  $products_query = mysqli_query($conn,$selection_products);
+  while($prod_data = mysqli_fetch_assoc($products_query)){ ?>
+      <div class="category_card">
+            <h3><?php echo $prod_data['product_name']; ?></h3>
+            <p><?php echo $prod_data['description']; ?></p>
+            <img src="Image/<?php echo ($prod_data['image']); ?>" height="100" alt="Image">
+            
+            
+            <button class="card_buttons" data-id="<?php echo $prod_data['product_id']; ?>">Add TO Cart</button> 
+            
+     </div>
+  <?php } 
+  } ?>
+  
+        </div>
+</section>
